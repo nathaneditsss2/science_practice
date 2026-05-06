@@ -1,0 +1,883 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@400;600&family=Inter:wght@300;400;500&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --card: #161e2e;
+    --border: #1f2d45;
+    --accent1: #38bdf8;
+    --accent2: #f472b6;
+    --accent3: #34d399;
+    --accent4: #fb923c;
+    --accent5: #a78bfa;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --formula-bg: #0d1b2a;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 24px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 0%, rgba(56,189,248,0.12) 0%, transparent 70%);
+  }
+
+  header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(22px, 5vw, 38px);
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--accent1), var(--accent5), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    position: relative;
+    letter-spacing: -0.5px;
+  }
+
+  header p {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 6px;
+    position: relative;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.5px;
+  }
+
+  /* Tab nav */
+  .tab-nav {
+    display: flex;
+    overflow-x: auto;
+    gap: 4px;
+    padding: 16px 16px 0;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+  }
+  .tab-nav::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    flex-shrink: 0;
+    padding: 8px 14px;
+    border-radius: 8px 8px 0 0;
+    border: 1px solid transparent;
+    border-bottom: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+
+  .tab-btn:hover { color: var(--text); background: var(--border); }
+
+  .tab-btn.active {
+    color: var(--text);
+    background: var(--bg);
+    border-color: var(--border);
+  }
+
+  /* Content area */
+  .content {
+    padding: 20px 16px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Section card */
+  .section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+
+  .section-header {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  .section-body { padding: 16px 18px; }
+
+  /* Formula box */
+  .formula-box {
+    background: var(--formula-bg);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent1);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 10px 0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--accent1);
+  }
+
+  .formula-box.pink { border-left-color: var(--accent2); color: var(--accent2); }
+  .formula-box.green { border-left-color: var(--accent3); color: var(--accent3); }
+  .formula-box.orange { border-left-color: var(--accent4); color: var(--accent4); }
+  .formula-box.purple { border-left-color: var(--accent5); color: var(--accent5); }
+
+  .formula-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .formula-unit {
+    font-size: 11px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  p.desc {
+    font-size: 13px;
+    color: #94a3b8;
+    line-height: 1.7;
+    margin: 8px 0;
+  }
+
+  /* Compare grid */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 10px 0;
+  }
+
+  .compare-card {
+    background: var(--formula-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+  }
+
+  .compare-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .compare-card p {
+    font-size: 12px;
+    color: #94a3b8;
+    line-height: 1.6;
+  }
+
+  /* Tag pills */
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    margin: 2px;
+  }
+
+  .tag.blue { background: rgba(56,189,248,0.12); color: var(--accent1); border: 1px solid rgba(56,189,248,0.25); }
+  .tag.pink { background: rgba(244,114,182,0.12); color: var(--accent2); border: 1px solid rgba(244,114,182,0.25); }
+  .tag.green { background: rgba(52,211,153,0.12); color: var(--accent3); border: 1px solid rgba(52,211,153,0.25); }
+  .tag.orange { background: rgba(251,146,60,0.12); color: var(--accent4); border: 1px solid rgba(251,146,60,0.25); }
+  .tag.purple { background: rgba(167,139,250,0.12); color: var(--accent5); border: 1px solid rgba(167,139,250,0.25); }
+
+  /* List */
+  ul.info-list {
+    padding-left: 0;
+    list-style: none;
+    margin: 8px 0;
+  }
+  ul.info-list li {
+    font-size: 13px;
+    color: #94a3b8;
+    padding: 4px 0;
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.6;
+  }
+  ul.info-list li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent1);
+    font-size: 11px;
+  }
+
+  /* Lever diagram text */
+  .lever-type {
+    background: var(--formula-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin: 8px 0;
+  }
+  .lever-type h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .lever-type p { font-size: 12px; color: #94a3b8; line-height: 1.6; }
+
+  /* Ticker tape visual */
+  .ticker-visual {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 12px 0;
+    overflow-x: auto;
+    padding: 8px 0;
+  }
+  .ticker-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--accent1);
+    flex-shrink: 0;
+  }
+  .ticker-line {
+    height: 2px;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  .key-point {
+    background: rgba(56,189,248,0.06);
+    border: 1px solid rgba(56,189,248,0.15);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin: 8px 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .key-point strong { color: var(--accent1); }
+
+  hr.divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 12px 0;
+  }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .compare-grid { grid-template-columns: 1fr; }
+    .tab-btn { font-size: 11px; padding: 7px 10px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>⚗️ Physics Complete Summary</h1>
+  <p>Forces · Motion · Machines · Pressure</p>
+</header>
+
+<div style="background:var(--surface); position:sticky; top:0; z-index:10;">
+<div class="tab-nav" id="tabNav">
+  <button class="tab-btn active" onclick="switchTab('forces')">⚡ Forces</button>
+  <button class="tab-btn" onclick="switchTab('motion')">🏃 Motion</button>
+  <button class="tab-btn" onclick="switchTab('newton')">🍎 Newton's Laws</button>
+  <button class="tab-btn" onclick="switchTab('machines')">⚙️ Machines</button>
+  <button class="tab-btn" onclick="switchTab('pressure')">💧 Pressure</button>
+</div>
+</div>
+
+<div class="content">
+
+<!-- ========== TAB: FORCES ========== -->
+<div class="tab-panel active" id="tab-forces">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(56,189,248,0.15);">🤝</div>
+      <div class="section-title">Types of Force</div>
+    </div>
+    <div class="section-body">
+      <div class="compare-grid">
+        <div class="compare-card" style="border-top:2px solid var(--accent1);">
+          <h4 style="color:var(--accent1);">Contact Force</h4>
+          <p>Forces that require physical contact between objects.</p>
+          <br>
+          <p>Examples: <strong>friction, normal force, tension, applied force, air resistance</strong></p>
+        </div>
+        <div class="compare-card" style="border-top:2px solid var(--accent2);">
+          <h4 style="color:var(--accent2);">Non-Contact Force</h4>
+          <p>Forces that act at a distance with no physical contact.</p>
+          <br>
+          <p>Examples: <strong>gravity, magnetic force, electrostatic force</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(251,146,60,0.15);">➕</div>
+      <div class="section-title">Force Resultant (Net Force)</div>
+    </div>
+    <div class="section-body">
+      <p class="desc">The <strong style="color:var(--accent4);">resultant force</strong> is the single force that represents the combined effect of all forces acting on an object.</p>
+      <div class="formula-box orange">
+        <div class="formula-line">
+          <span>F<sub>net</sub> = F₁ + F₂ + F₃ + ... (with direction)</span>
+          <span class="formula-unit">Unit: Newton (N)</span>
+        </div>
+      </div>
+      <ul class="info-list">
+        <li>Same direction → <strong>add</strong> the forces</li>
+        <li>Opposite direction → <strong>subtract</strong> the forces</li>
+        <li>If F<sub>net</sub> = 0 → object is in equilibrium (stationary or constant velocity)</li>
+        <li>If F<sub>net</sub> ≠ 0 → object accelerates in the direction of the net force</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(167,139,250,0.15);">📊</div>
+      <div class="section-title">Free Body Diagram (FBD)</div>
+    </div>
+    <div class="section-body">
+      <p class="desc">A <strong style="color:var(--accent5);">Free Body Diagram</strong> is a sketch that shows all forces acting on a single object, represented as arrows.</p>
+      <ul class="info-list">
+        <li><strong>Arrow direction</strong> = direction of the force</li>
+        <li><strong>Arrow length</strong> = magnitude (size) of the force</li>
+        <li>The object is represented as a dot or simple box</li>
+        <li>Label each force: Weight (W ↓), Normal (N ↑), Friction (f ←), Applied (F →)</li>
+      </ul>
+      <div class="key-point">
+        <strong>Tip:</strong> Always draw FBD from the perspective of ONE object. Every force must have a source (what's causing it).
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========== TAB: MOTION ========== -->
+<div class="tab-panel" id="tab-motion">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(56,189,248,0.15);">📏</div>
+      <div class="section-title">Distance vs Displacement</div>
+    </div>
+    <div class="section-body">
+      <div class="compare-grid">
+        <div class="compare-card" style="border-top:2px solid var(--accent1);">
+          <h4 style="color:var(--accent1);">Distance</h4>
+          <p><strong>Scalar</strong> quantity — only magnitude, no direction.</p>
+          <br>
+          <p>Total path length traveled regardless of direction.</p>
+          <br>
+          <p style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--accent1);">Unit: meter (m)</p>
+        </div>
+        <div class="compare-card" style="border-top:2px solid var(--accent2);">
+          <h4 style="color:var(--accent2);">Displacement</h4>
+          <p><strong>Vector</strong> quantity — has magnitude AND direction.</p>
+          <br>
+          <p>Shortest straight-line distance from start to end point.</p>
+          <br>
+          <p style="font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--accent2);">Unit: meter (m)</p>
+        </div>
+      </div>
+      <div class="key-point"><strong>Example:</strong> Run 400m around a track and return to start → Distance = 400m, Displacement = 0m</div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15);">💨</div>
+      <div class="section-title">Speed vs Velocity</div>
+    </div>
+    <div class="section-body">
+      <div class="compare-grid">
+        <div class="compare-card" style="border-top:2px solid var(--accent3);">
+          <h4 style="color:var(--accent3);">Speed</h4>
+          <p><strong>Scalar</strong> — distance per unit time.</p>
+          <div class="formula-box green" style="margin-top:8px; padding:8px 12px;">
+            <div class="formula-line">
+              <span>v = d / t</span>
+              <span class="formula-unit">m/s</span>
+            </div>
+          </div>
+          <p>d = distance (m)<br>t = time (s)</p>
+        </div>
+        <div class="compare-card" style="border-top:2px solid var(--accent5);">
+          <h4 style="color:var(--accent5);">Velocity</h4>
+          <p><strong>Vector</strong> — displacement per unit time.</p>
+          <div class="formula-box purple" style="margin-top:8px; padding:8px 12px;">
+            <div class="formula-line">
+              <span>v = s / t</span>
+              <span class="formula-unit">m/s</span>
+            </div>
+          </div>
+          <p>s = displacement (m)<br>t = time (s)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(244,114,182,0.15);">🚀</div>
+      <div class="section-title">Acceleration vs Deceleration</div>
+    </div>
+    <div class="section-body">
+      <div class="formula-box pink">
+        <div class="formula-line">
+          <span>a = (v - u) / t</span>
+          <span class="formula-unit">m/s²</span>
+        </div>
+      </div>
+      <p class="desc">v = final velocity (m/s) &nbsp;|&nbsp; u = initial velocity (m/s) &nbsp;|&nbsp; t = time (s)</p>
+      <div class="compare-grid">
+        <div class="compare-card" style="border-top:2px solid var(--accent3);">
+          <h4 style="color:var(--accent3);">Acceleration</h4>
+          <p>Speed is <strong>increasing</strong>. Value of a is <strong>positive</strong>.</p>
+          <p style="margin-top:4px;">v &gt; u</p>
+        </div>
+        <div class="compare-card" style="border-top:2px solid var(--accent2);">
+          <h4 style="color:var(--accent2);">Deceleration</h4>
+          <p>Speed is <strong>decreasing</strong>. Value of a is <strong>negative</strong>.</p>
+          <p style="margin-top:4px;">v &lt; u (also called retardation)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(251,146,60,0.15);">🖨️</div>
+      <div class="section-title">Ticker Timer</div>
+    </div>
+    <div class="section-body">
+      <p class="desc">A <strong style="color:var(--accent4);">ticker timer</strong> is a device that makes dots on a paper tape at regular time intervals. It's used to measure motion (speed, acceleration).</p>
+      <ul class="info-list">
+        <li>AC ticker timer: <strong>50 Hz</strong> → 50 dots per second → time interval = <strong>1/50 = 0.02 s</strong> per dot</li>
+        <li>Each interval between consecutive dots = 0.02 s</li>
+        <li>Dots <strong>close together</strong> → slow speed</li>
+        <li>Dots <strong>far apart</strong> → fast speed</li>
+        <li>Increasing gap between dots → <strong>acceleration</strong></li>
+        <li>Decreasing gap between dots → <strong>deceleration</strong></li>
+      </ul>
+      <p class="desc" style="margin-top:8px;">Visualization (left = slow, right = fast):</p>
+      <div class="ticker-visual">
+        <div class="ticker-dot"></div>
+        <div class="ticker-line" style="width:6px;"></div>
+        <div class="ticker-dot"></div>
+        <div class="ticker-line" style="width:6px;"></div>
+        <div class="ticker-dot"></div>
+        <div class="ticker-line" style="width:10px;"></div>
+        <div class="ticker-dot"></div>
+        <div class="ticker-line" style="width:16px;"></div>
+        <div class="ticker-dot"></div>
+        <div class="ticker-line" style="width:24px;"></div>
+        <div class="ticker-dot"></div>
+        <div class="ticker-line" style="width:34px;"></div>
+        <div class="ticker-dot"></div>
+        <div class="ticker-line" style="width:46px;"></div>
+        <div class="ticker-dot"></div>
+      </div>
+      <div class="formula-box orange">
+        <div class="formula-line">
+          <span>speed = distance between dots / time interval</span>
+          <span class="formula-unit">m/s</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========== TAB: NEWTON ========== -->
+<div class="tab-panel" id="tab-newton">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(56,189,248,0.15);">1️⃣</div>
+      <div class="section-title">Newton's 1st Law — Law of Inertia</div>
+    </div>
+    <div class="section-body">
+      <div class="formula-box">
+        <div class="formula-line">
+          <span>F<sub>net</sub> = 0 → object stays at rest OR moves at constant velocity</span>
+        </div>
+      </div>
+      <p class="desc"><strong style="color:var(--accent1);">Statement:</strong> An object will remain at rest or in uniform motion in a straight line unless acted upon by an external net force.</p>
+      <ul class="info-list">
+        <li><strong>Inertia</strong> = tendency of an object to resist changes in its motion</li>
+        <li>Greater mass → greater inertia</li>
+        <li>If F<sub>net</sub> = 0: no acceleration → stationary or constant velocity</li>
+        <li>Example: Passenger leans forward when a bus suddenly brakes</li>
+      </ul>
+      <div class="key-point">
+        <strong>Condition for equilibrium:</strong> All forces balanced → ΣF = 0, Σmoment = 0
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15);">2️⃣</div>
+      <div class="section-title">Newton's 2nd Law — F = ma</div>
+    </div>
+    <div class="section-body">
+      <p class="desc">The acceleration of an object is directly proportional to the net force and inversely proportional to its mass.</p>
+      <div class="formula-box green">
+        <div class="formula-line">
+          <span>F = m × a</span>
+          <span class="formula-unit">N = kg × m/s²</span>
+        </div>
+      </div>
+      <div class="formula-box green">
+        <div class="formula-line">
+          <span>W = m × g</span>
+          <span class="formula-unit">N = kg × 9.8 m/s²</span>
+        </div>
+      </div>
+      <ul class="info-list">
+        <li><strong>F</strong> = net force (Newton, N)</li>
+        <li><strong>m</strong> = mass (kilogram, kg)</li>
+        <li><strong>a</strong> = acceleration (m/s²)</li>
+        <li><strong>W</strong> = weight (N) — a type of force due to gravity</li>
+        <li><strong>g</strong> = gravitational acceleration = 9.8 m/s² (≈ 10 m/s²)</li>
+        <li>Larger force on same mass → larger acceleration</li>
+        <li>Same force on larger mass → smaller acceleration</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(244,114,182,0.15);">3️⃣</div>
+      <div class="section-title">Newton's 3rd Law — Action & Reaction</div>
+    </div>
+    <div class="section-body">
+      <div class="formula-box pink">
+        <span>F<sub>action</sub> = −F<sub>reaction</sub> &nbsp;(equal in magnitude, opposite in direction)</span>
+      </div>
+      <p class="desc"><strong style="color:var(--accent2);">Statement:</strong> For every action force, there is an equal and opposite reaction force.</p>
+      <ul class="info-list">
+        <li>The two forces act on <strong>different</strong> objects</li>
+        <li>They are equal in magnitude but opposite in direction</li>
+        <li>Example: You push a wall → wall pushes you back</li>
+        <li>Example: Rocket expels gas downward → gas pushes rocket upward</li>
+        <li>Example: When you walk, foot pushes Earth backward → Earth pushes you forward</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========== TAB: MACHINES ========== -->
+<div class="tab-panel" id="tab-machines">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(251,146,60,0.15);">🔩</div>
+      <div class="section-title">Lever — Types 1, 2, 3</div>
+    </div>
+    <div class="section-body">
+      <p class="desc"><strong>Key terms:</strong> <span class="tag orange">L = Load (N)</span> <span class="tag orange">E = Effort (N)</span> <span class="tag blue">LA = Load Arm (m)</span> <span class="tag blue">EA = Effort Arm (m)</span> <span class="tag purple">F = Fulcrum</span></p>
+
+      <div class="formula-box orange">
+        <div class="formula-line"><span>Principle of Moments: L × LA = E × EA</span><span class="formula-unit">N·m = N·m</span></div>
+      </div>
+      <div class="formula-box orange">
+        <div class="formula-line"><span>MA = L / E</span><span class="formula-unit">no unit</span></div>
+      </div>
+      <div class="formula-box orange">
+        <div class="formula-line"><span>MA = EA / LA</span><span class="formula-unit">no unit</span></div>
+      </div>
+
+      <p class="desc" style="margin-top:12px;"><strong style="color:var(--accent4);">MA = Mechanical Advantage</strong> — how much the machine multiplies your effort. MA &gt; 1 means you gain force advantage.</p>
+
+      <hr class="divider">
+
+      <div class="lever-type">
+        <h4 style="color:var(--accent1);">Type 1 — Fulcrum in the Middle</h4>
+        <p>Order: Load — <strong>Fulcrum</strong> — Effort</p>
+        <p style="margin-top:4px;">Examples: seesaw, scissors, crowbar, pliers</p>
+        <p style="margin-top:4px;">MA can be &gt; 1, = 1, or &lt; 1 depending on arm lengths</p>
+      </div>
+      <div class="lever-type">
+        <h4 style="color:var(--accent3);">Type 2 — Load in the Middle</h4>
+        <p>Order: Fulcrum — <strong>Load</strong> — Effort</p>
+        <p style="margin-top:4px;">Examples: wheelbarrow, nutcracker, bottle opener</p>
+        <p style="margin-top:4px;">EA always &gt; LA → MA always <strong>&gt; 1</strong> (force advantage)</p>
+      </div>
+      <div class="lever-type">
+        <h4 style="color:var(--accent2);">Type 3 — Effort in the Middle</h4>
+        <p>Order: Fulcrum — <strong>Effort</strong> — Load</p>
+        <p style="margin-top:4px;">Examples: tweezers, fishing rod, human forearm</p>
+        <p style="margin-top:4px;">EA always &lt; LA → MA always <strong>&lt; 1</strong> (distance/speed advantage)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(56,189,248,0.15);">🎡</div>
+      <div class="section-title">Pulley</div>
+    </div>
+    <div class="section-body">
+      <div class="formula-box">
+        <div class="formula-line">
+          <span>MA = number of rope segments supporting the load</span>
+          <span class="formula-unit">no unit</span>
+        </div>
+      </div>
+      <ul class="info-list">
+        <li><strong>Fixed pulley</strong> (1 rope): MA = 1 — changes direction only, no force gain</li>
+        <li><strong>Movable pulley</strong> (2 ropes): MA = 2 — effort needed is half the load</li>
+        <li><strong>Block & tackle</strong> (multiple ropes): MA = number of rope segments carrying the load</li>
+        <li>Higher MA = less effort, but you must pull the rope a greater distance</li>
+      </ul>
+      <div class="key-point">
+        <strong>Rule:</strong> Count ONLY the rope segments going up from the movable pulley. Do not count the rope you are pulling.
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15);">🏔️</div>
+      <div class="section-title">Inclined Plane</div>
+    </div>
+    <div class="section-body">
+      <div class="formula-box green">
+        <div class="formula-line"><span>Work principle: L × height = E × length</span><span class="formula-unit">N·m = N·m</span></div>
+      </div>
+      <div class="formula-box green">
+        <div class="formula-line"><span>MA = L / E</span><span class="formula-unit">no unit</span></div>
+      </div>
+      <div class="formula-box green">
+        <div class="formula-line"><span>MA = length of slope / height</span><span class="formula-unit">m / m</span></div>
+      </div>
+      <ul class="info-list">
+        <li><strong>L</strong> = Load (N) — weight of object</li>
+        <li><strong>E</strong> = Effort (N) — force applied along the slope</li>
+        <li><strong>height</strong> = vertical rise (m)</li>
+        <li><strong>length</strong> = length of the slope surface (m)</li>
+        <li>Gentler slope → higher MA → less effort needed</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(167,139,250,0.15);">🔧</div>
+      <div class="section-title">Screw, Wedge & Wheel and Axle</div>
+    </div>
+    <div class="section-body">
+
+      <div class="lever-type">
+        <h4 style="color:var(--accent5);">Screw</h4>
+        <p>A screw is an inclined plane wrapped around a cylinder. A small rotational effort converts to a large linear force.</p>
+        <p style="margin-top:4px;">MA = circumference of effort circle / pitch (distance between threads)</p>
+        <p style="margin-top:4px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--accent5);">Finer threads (smaller pitch) → higher MA. Examples: bolts, jar lids, drills</p>
+      </div>
+
+      <div class="lever-type">
+        <h4 style="color:var(--accent4);">Wedge</h4>
+        <p>Two inclined planes back to back. Converts a downward force into sideways splitting forces.</p>
+        <p style="margin-top:4px;">MA = length of wedge / thickness of wedge</p>
+        <p style="margin-top:4px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--accent4);">Thinner wedge → higher MA. Examples: axe, knife, chisel, doorstop</p>
+      </div>
+
+      <div class="lever-type">
+        <h4 style="color:var(--accent3);">Wheel and Axle</h4>
+        <p>A large wheel connected to a smaller axle. Effort applied to the wheel; load lifted by the axle.</p>
+        <div class="formula-box green" style="margin-top:8px; padding:8px 12px;">
+          <div class="formula-line">
+            <span>MA = radius of wheel / radius of axle</span>
+            <span class="formula-unit">m / m</span>
+          </div>
+        </div>
+        <p style="font-size:12px; color:#94a3b8;">Examples: steering wheel, screwdriver, doorknob, windlass</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========== TAB: PRESSURE ========== -->
+<div class="tab-panel" id="tab-pressure">
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(56,189,248,0.15);">🧱</div>
+      <div class="section-title">Pressure in Solids</div>
+    </div>
+    <div class="section-body">
+      <div class="formula-box">
+        <div class="formula-line">
+          <span>P = F / A</span>
+          <span class="formula-unit">Pa (Pascal) = N / m²</span>
+        </div>
+      </div>
+      <ul class="info-list">
+        <li><strong>P</strong> = pressure (Pascal, Pa)</li>
+        <li><strong>F</strong> = force / weight applied (Newton, N)</li>
+        <li><strong>A</strong> = contact area (m²)</li>
+        <li>Smaller area → higher pressure (e.g., knife edge, stiletto heel)</li>
+        <li>Larger area → lower pressure (e.g., snowshoes, tank tracks)</li>
+      </ul>
+      <div class="key-point">
+        <strong>1 Pa</strong> = 1 N/m². For kPa: divide by 1000. 1 atm ≈ 101,325 Pa.
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(52,211,153,0.15);">🌊</div>
+      <div class="section-title">Hydrostatic Pressure</div>
+    </div>
+    <div class="section-body">
+      <p class="desc">Pressure exerted by a fluid due to the weight of the fluid above a given depth.</p>
+      <div class="formula-box green">
+        <div class="formula-line">
+          <span>P<sub>H</sub> = ρ × g × h</span>
+          <span class="formula-unit">Pa = kg/m³ × m/s² × m</span>
+        </div>
+      </div>
+      <ul class="info-list">
+        <li><strong>P<sub>H</sub></strong> = hydrostatic pressure (Pa)</li>
+        <li><strong>ρ</strong> (rho) = density of fluid (kg/m³) — water ≈ 1000 kg/m³</li>
+        <li><strong>g</strong> = gravitational acceleration (9.8 or 10 m/s²)</li>
+        <li><strong>h</strong> = depth below the surface (m)</li>
+        <li>Pressure increases with depth</li>
+        <li>Pressure is the same at the same depth in a connected fluid</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(251,146,60,0.15);">🌡️</div>
+      <div class="section-title">Absolute Pressure</div>
+    </div>
+    <div class="section-body">
+      <div class="formula-box orange">
+        <div class="formula-line">
+          <span>P<sub>abs</sub> = P<sub>H</sub> + P<sub>atm</sub></span>
+          <span class="formula-unit">Pa = Pa + Pa</span>
+        </div>
+      </div>
+      <div class="formula-box orange">
+        <div class="formula-line">
+          <span>P<sub>abs</sub> = ρgh + P<sub>atm</sub></span>
+          <span class="formula-unit">Pa</span>
+        </div>
+      </div>
+      <ul class="info-list">
+        <li><strong>P<sub>abs</sub></strong> = absolute (total) pressure (Pa)</li>
+        <li><strong>P<sub>H</sub></strong> = hydrostatic pressure from the fluid column (Pa)</li>
+        <li><strong>P<sub>atm</sub></strong> = atmospheric (air) pressure ≈ 101,325 Pa ≈ 101 kPa</li>
+        <li>Absolute pressure = what a pressure gauge would read if it measured from zero (vacuum)</li>
+        <li>Gauge pressure = P<sub>abs</sub> − P<sub>atm</sub></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-icon" style="background:rgba(167,139,250,0.15);">⚙️</div>
+      <div class="section-title">Hydraulic System (Pascal's Principle)</div>
+    </div>
+    <div class="section-body">
+      <p class="desc">Pressure applied to an enclosed fluid is transmitted equally throughout the fluid.</p>
+      <div class="formula-box purple">
+        <div class="formula-line">
+          <span>F₁ / A₁ = F₂ / A₂</span>
+          <span class="formula-unit">N/m² = N/m²</span>
+        </div>
+      </div>
+      <div class="formula-box purple">
+        <div class="formula-line">
+          <span>P<sub>left</sub> = P<sub>right</sub></span>
+          <span class="formula-unit">Pa = Pa</span>
+        </div>
+      </div>
+      <ul class="info-list">
+        <li><strong>F₁</strong> = input/effort force (N) on small piston</li>
+        <li><strong>A₁</strong> = area of small piston (m²)</li>
+        <li><strong>F₂</strong> = output/load force (N) on large piston</li>
+        <li><strong>A₂</strong> = area of large piston (m²)</li>
+        <li>Larger output piston area → much larger output force</li>
+      </ul>
+      <div class="key-point">
+        <strong>MA of hydraulic system = A₂ / A₁ = F₂ / F₁</strong><br>
+        Examples: car brake system, hydraulic jack, excavator arm
+      </div>
+    </div>
+  </div>
+
+</div>
+</div><!-- end .content -->
+
+<script>
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  event.target.classList.add('active');
+}
+</script>
+</body>
+</html>
